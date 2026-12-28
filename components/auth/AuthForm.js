@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Button from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
 export default function AuthForm({ mode }) {
@@ -62,59 +64,62 @@ export default function AuthForm({ mode }) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 text-gray-900">
-      <div className="w-full max-w-sm rounded-xl bg-white p-8 shadow">
-        <h1 className="mb-6 text-center text-2xl font-bold">
-          {isLogin ? "Login" : "Create account"}
-        </h1>
-
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="space-y-4"
-        >
-          {fields.map(({ name, label, ...props }) => (
-            <div key={name}>
-              <label htmlFor={name} className="block text-sm font-medium">
-                {label}
-              </label>
-              <input
-                id={name}
-                {...register(name)}
-                readOnly={isSubmitting}
-                aria-invalid={Boolean(errors[name])}
-                aria-describedby={errors[name] ? `${name}-error` : undefined}
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-indigo-600 focus:outline-2 focus:outline-indigo-200 aria-invalid:border-red-500"
-                {...props}
-              />
-              {errors[name] && (
-                <p id={`${name}-error`} className="mt-1 text-sm text-red-600">
-                  {errors[name].message}
-                </p>
-              )}
-            </div>
-          ))}
-
-          {errors.root && (
-            <p role="alert" className="text-sm text-red-600">
-              {errors.root.message}
-            </p>
-          )}
-
-          <Button type="submit" disabled={isSubmitting} className="w-full">
-            {isSubmitting ? "Please wait..." : isLogin ? "Login" : "Register"}
-          </Button>
-        </form>
-
-        <p className="mt-4 text-center text-sm text-gray-600">
-          {isLogin ? "No account? " : "Already registered? "}
-          <Link
-            href={isLogin ? "/register" : "/login"}
-            className="text-indigo-600 hover:underline"
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle className="text-center text-2xl">
+            {isLogin ? "Login" : "Create account"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="space-y-4"
           >
-            {isLogin ? "Register" : "Login"}
-          </Link>
-        </p>
-      </div>
+            {fields.map(({ name, label, ...props }) => (
+              <div key={name}>
+                <label htmlFor={name} className="block text-sm font-medium">
+                  {label}
+                </label>
+                <Input
+                  id={name}
+                  {...register(name)}
+                  readOnly={isSubmitting}
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={errors[name] ? `${name}-error` : undefined}
+                  className="mt-1"
+                  {...props}
+                />
+                {errors[name] && (
+                  <p id={`${name}-error`} className="mt-1 text-sm text-red-600">
+                    {errors[name].message}
+                  </p>
+                )}
+              </div>
+            ))}
+
+            {errors.root && (
+              <p role="alert" className="text-sm text-red-600">
+                {errors.root.message}
+              </p>
+            )}
+
+            <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+              {isSubmitting ? "Please wait..." : isLogin ? "Login" : "Register"}
+            </Button>
+          </form>
+
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            {isLogin ? "No account? " : "Already registered? "}
+            <Link
+              href={isLogin ? "/register" : "/login"}
+              className="text-primary hover:underline"
+            >
+              {isLogin ? "Register" : "Login"}
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
     </main>
   );
 }

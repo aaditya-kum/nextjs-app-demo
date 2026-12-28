@@ -1,0 +1,33 @@
+import { redirect } from "next/navigation";
+import AdminSidebar from "@/components/admin/AdminSidebar";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { getSession } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import User from "@/models/User";
+
+export const instant = false;
+
+export default async function MainLayout({ children }) {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  await connectDB();
+  const user = await User.findById(session.userId).select("email").lean();
+  if (!user) redirect("/login");
+
+  return (
+    <SidebarProvider>
+      <AdminSidebar email={user.email} />
+      <SidebarInset>
+        <div className="flex h-14 items-center border-b px-4">
+          <SidebarTrigger />
+        </div>
+        <main className="mx-auto w-full max-w-6xl px-6 py-10">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

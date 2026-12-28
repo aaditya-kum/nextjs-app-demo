@@ -2,20 +2,19 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import User from "@/models/User";
+import { registerSchema } from "@/lib/validations/auth";
+import { handle } from "@/lib/api";
 
-export async function POST(req) {
-  const { email, password } = (await req.json().catch(() => null)) ?? {};
-  if (
-    typeof email !== "string" ||
-    typeof password !== "string" ||
-    password.length < 8 ||
-    password.length > 72
-  ) {
+export const POST = handle(async (req) => {
+  const result = registerSchema.safeParse(await req.json().catch(() => null));
+  if (!result.success) {
     return Response.json(
-      { error: "Email and 8-72 character password required" },
+      { error: result.error.issues[0].message },
       { status: 400 },
     );
   }
+  const { email, password } = result.data;
+
   await connectDB();
   try {
     const user = await User.create({
@@ -33,4 +32,4 @@ export async function POST(req) {
     }
     throw e;
   }
-}
+});

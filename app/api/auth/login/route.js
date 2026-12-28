@@ -2,17 +2,25 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import User from "@/models/User";
+import { loginSchema } from "@/lib/validations/auth";
+import { handle } from "@/lib/api";
 
-export async function POST(req) {
-  const { email, password } = (await req.json().catch(() => null)) ?? {};
-  if (typeof email !== "string" || typeof password !== "string") {
-    return Response.json({ error: "Invalid input" }, { status: 400 });
+export const POST = handle(async (req) => {
+  const result = loginSchema.safeParse(await req.json().catch(() => null));
+  if (!result.success) {
+    return Response.json(
+      { error: result.error.issues[0].message },
+      { status: 400 },
+    );
   }
+  const { email, password } = result.data;
+
   await connectDB();
-  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  const user = await User.findOne({ email: email.toLowerCase() });
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return Response.json({ error: "Wrong email or password" }, { status: 401 });
   }
+
   await createSession(user._id.toString());
   return Response.json({ email: user.email });
-}
+});

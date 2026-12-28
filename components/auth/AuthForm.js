@@ -4,23 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import Button from "@/components/ui/Button";
-
-const email = z.string().trim().pipe(z.email("Enter a valid email"));
-
-const loginSchema = z.object({
-  email,
-  password: z.string().min(1, "Enter your password"),
-});
-
-const registerSchema = z.object({
-  email,
-  password: z
-    .string()
-    .min(8, "Use at least 8 characters")
-    .max(72, "Use at most 72 characters"),
-});
+import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
 export default function AuthForm({ mode }) {
   const isLogin = mode === "login";

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 import {
   SidebarInset,
   SidebarProvider,
@@ -17,14 +18,15 @@ export default async function MainLayout({ children }) {
 
   await connectDB();
   const user = await User.findById(session.userId).select("email").lean();
-  if (!user) redirect("/login");
+  if (!user) redirect("/api/auth/clear");
 
   return (
     <SidebarProvider>
       <AdminSidebar email={user.email} />
       <SidebarInset>
-        <div className="flex h-14 items-center border-b px-4">
+        <div className="flex h-14 items-center justify-between border-b px-4">
           <SidebarTrigger />
+          <ThemeToggle />
         </div>
         <main className="mx-auto w-full max-w-6xl px-6 py-10">{children}</main>
       </SidebarInset>

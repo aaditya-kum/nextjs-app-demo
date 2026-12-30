@@ -14,7 +14,7 @@ export const POST = handle(async (req) => {
       { status: 400 },
     );
   }
-  const { email, password } = result.data;
+  const { name, email, password } = result.data;
 
   await connectDB();
   const ipLimit = await rateLimit(
@@ -26,6 +26,7 @@ export const POST = handle(async (req) => {
 
   try {
     const user = await User.create({
+      name,
       email,
       password: await bcrypt.hash(password, 10),
     });

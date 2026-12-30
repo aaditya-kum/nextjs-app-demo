@@ -2,16 +2,25 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 
 export default function AuthForm({ mode }) {
   const isLogin = mode === "login";
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -20,7 +29,11 @@ export default function AuthForm({ mode }) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(isLogin ? loginSchema : registerSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: {
+      ...(isLogin ? {} : { name: "" }),
+      email: "",
+      password: "",
+    },
   });
 
   async function onSubmit(values) {
@@ -46,6 +59,17 @@ export default function AuthForm({ mode }) {
   }
 
   const fields = [
+    ...(!isLogin
+      ? [
+          {
+            name: "name",
+            label: "Name",
+            type: "text",
+            autoComplete: "name",
+            placeholder: "Enter your name",
+          },
+        ]
+      : []),
     {
       name: "email",
       label: "Email",
@@ -63,7 +87,7 @@ export default function AuthForm({ mode }) {
   ];
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 text-gray-900">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-center text-2xl">
@@ -81,17 +105,50 @@ export default function AuthForm({ mode }) {
                 <label htmlFor={name} className="block text-sm font-medium">
                   {label}
                 </label>
-                <Input
-                  id={name}
-                  {...register(name)}
-                  readOnly={isSubmitting}
-                  aria-invalid={Boolean(errors[name])}
-                  aria-describedby={errors[name] ? `${name}-error` : undefined}
-                  className="mt-1"
-                  {...props}
-                />
+                {name === "password" ? (
+                  <InputGroup className="mt-1">
+                    <InputGroupInput
+                      id={name}
+                      {...register(name)}
+                      readOnly={isSubmitting}
+                      aria-invalid={Boolean(errors[name])}
+                      aria-describedby={
+                        errors[name] ? `${name}-error` : undefined
+                      }
+                      {...props}
+                      type={showPassword ? "text" : "password"}
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton
+                        size="icon-xs"
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        aria-pressed={showPassword}
+                        disabled={isSubmitting}
+                        onClick={() =>
+                          setShowPassword((visible) => !visible)
+                        }
+                      >
+                        {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  </InputGroup>
+                ) : (
+                  <Input
+                    id={name}
+                    {...register(name)}
+                    readOnly={isSubmitting}
+                    aria-invalid={Boolean(errors[name])}
+                    aria-describedby={
+                      errors[name] ? `${name}-error` : undefined
+                    }
+                    className="mt-1"
+                    {...props}
+                  />
+                )}
                 {errors[name] && (
-                  <p id={`${name}-error`} className="mt-1 text-sm text-red-600">
+                  <p id={`${name}-error`} className="mt-1 text-sm text-destructive">
                     {errors[name].message}
                   </p>
                 )}
@@ -99,7 +156,7 @@ export default function AuthForm({ mode }) {
             ))}
 
             {errors.root && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-destructive">
                 {errors.root.message}
               </p>
             )}

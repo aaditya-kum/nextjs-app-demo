@@ -2,8 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboardIcon, LayoutGridIcon, UserIcon } from "lucide-react";
+import {
+  ChevronsUpDownIcon,
+  LayoutDashboardIcon,
+  LayoutGridIcon,
+  UserIcon,
+} from "lucide-react";
 import LogoutButton from "@/components/auth/LogoutButton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -22,8 +33,15 @@ const navigation = [
   { label: "Profile", href: "/profile", icon: UserIcon },
 ];
 
-export default function AdminSidebar({ email }) {
+export default function AdminSidebar({ user }) {
+  const { name, email } = user;
   const pathname = usePathname();
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <Sidebar collapsible="icon">
@@ -33,7 +51,9 @@ export default function AdminSidebar({ email }) {
           className="flex h-8 items-center gap-2 px-2 text-sm font-semibold"
         >
           <LayoutGridIcon className="size-4 shrink-0 group-data-[collapsible=icon]:block" />
-          <span className="group-data-[collapsible=icon]:hidden">Job Admin</span>
+          <span className="group-data-[collapsible=icon]:hidden">
+            Job Admin
+          </span>
         </Link>
       </SidebarHeader>
 
@@ -43,11 +63,12 @@ export default function AdminSidebar({ email }) {
             Navigation
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1">
               {navigation.map((item) => {
                 const active =
                   pathname === item.href ||
-                  (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                  (item.href !== "/dashboard" &&
+                    pathname.startsWith(item.href));
 
                 return (
                   <SidebarMenuItem key={item.href}>
@@ -57,7 +78,9 @@ export default function AdminSidebar({ email }) {
                       tooltip={item.label}
                     >
                       <item.icon />
-                      <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                      <span className="group-data-[collapsible=icon]:hidden">
+                        {item.label}
+                      </span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
@@ -68,14 +91,36 @@ export default function AdminSidebar({ email }) {
       </SidebarContent>
 
       <SidebarFooter className="group-data-[collapsible=icon]:items-center">
-        {email ? (
-          <p className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-            {email}
-          </p>
-        ) : null}
-        <div className="px-1 group-data-[collapsible=icon]:px-0">
-          <LogoutButton />
-        </div>
+        <SidebarMenu className="gap-1">
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                  {initials}
+                </span>
+                <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                  <span className="truncate text-sm font-semibold">{name}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {email}
+                  </span>
+                </span>
+                <ChevronsUpDownIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="start">
+                <div className="px-2 py-1.5">
+                  <p className="truncate text-sm font-medium">{name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {email}
+                  </p>
+                </div>
+                <DropdownMenuSeparator />
+                <div className="p-1">
+                  <LogoutButton />
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );

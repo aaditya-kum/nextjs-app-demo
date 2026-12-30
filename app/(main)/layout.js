@@ -16,12 +16,14 @@ export default async function MainLayout({ children }) {
   if (!session) redirect("/login");
 
   await connectDB();
-  const user = await User.findById(session.userId).select("email").lean();
+  const user = await User.findById(session.userId)
+    .select("name email -_id")
+    .lean();
   if (!user) redirect("/api/auth/clear");
 
   return (
     <SidebarProvider>
-      <AdminSidebar email={user.email} />
+      <AdminSidebar user={user} />
       <SidebarInset>
         <div className="flex h-14 items-center justify-between border-b px-4">
           <SidebarTrigger />

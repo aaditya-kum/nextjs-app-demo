@@ -4,6 +4,7 @@ import { createSession } from "@/lib/auth";
 import User from "@/models/User";
 import { registerSchema } from "@/lib/validations/auth";
 import { handle } from "@/lib/api";
+import { getIp, rateLimit } from "@/lib/rateLimit";
 
 export const POST = handle(async (req) => {
   const result = registerSchema.safeParse(await req.json().catch(() => null));
@@ -16,6 +17,13 @@ export const POST = handle(async (req) => {
   const { email, password } = result.data;
 
   await connectDB();
+  const ipLimit = await rateLimit(
+    `register:ip:${getIp(req)}`,
+    3,
+    60 * 60 * 1000,
+  );
+  if (ipLimit) return ipLimit;
+
   try {
     const user = await User.create({
       email,

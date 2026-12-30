@@ -1,13 +1,7 @@
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-const protectedRoutes = [
-  "/dashboard",
-  "/products",
-  "/categories",
-  "/orders",
-  "/customers",
-];
+const protectedRoutes = ["/dashboard", "/profile"];
 const authRoutes = ["/login", "/register"];
 
 export async function proxy(request) {
@@ -39,10 +33,7 @@ export async function proxy(request) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
-    "/products/:path*",
-    "/categories/:path*",
-    "/orders/:path*",
-    "/customers/:path*",
+    "/profile/:path*",
     "/login",
     "/register",
   ],

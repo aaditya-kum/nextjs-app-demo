@@ -2,14 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboardIcon,
-  LayoutGridIcon,
-  PackageIcon,
-  TagsIcon,
-  ShoppingBagIcon,
-  UsersIcon,
-} from "lucide-react";
+import { LayoutDashboardIcon, LayoutGridIcon, UserIcon } from "lucide-react";
 import LogoutButton from "@/components/auth/LogoutButton";
 import {
   Sidebar,
@@ -26,10 +19,7 @@ import {
 
 const navigation = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
-  { label: "Product", href: "/products", icon: PackageIcon },
-  { label: "Category", href: "/categories", icon: TagsIcon },
-  { label: "Order", href: "/orders", icon: ShoppingBagIcon },
-  { label: "Customer", href: "/customers", icon: UsersIcon },
+  { label: "Profile", href: "/profile", icon: UserIcon },
 ];
 
 export default function AdminSidebar({ email }) {

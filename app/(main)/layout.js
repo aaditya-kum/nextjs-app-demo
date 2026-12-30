@@ -10,7 +10,6 @@ import { getSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 
-export const instant = false;
 
 export default async function MainLayout({ children }) {
   const session = await getSession();

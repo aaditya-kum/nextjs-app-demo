@@ -100,60 +100,77 @@ export default function AuthForm({ mode }) {
             noValidate
             className="space-y-4"
           >
-            {fields.map(({ name, label, ...props }) => (
-              <div key={name}>
-                <label htmlFor={name} className="block text-sm font-medium">
-                  {label}
-                </label>
-                {name === "password" ? (
-                  <InputGroup className="mt-1">
-                    <InputGroupInput
+            {fields.map(({ name, label, ...props }) => {
+              const describedBy = [
+                errors[name] ? `${name}-error` : null,
+                name === "password" && !isLogin ? "password-hint" : null,
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined;
+
+              return (
+                <div key={name}>
+                  <label htmlFor={name} className="block text-sm font-medium">
+                    {label}
+                  </label>
+                  {name === "password" ? (
+                    <InputGroup className="mt-1">
+                      <InputGroupInput
+                        id={name}
+                        {...register(name)}
+                        readOnly={isSubmitting}
+                        aria-invalid={Boolean(errors[name])}
+                        aria-describedby={describedBy}
+                        {...props}
+                        type={showPassword ? "text" : "password"}
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupButton
+                          size="icon-xs"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          aria-pressed={showPassword}
+                          disabled={isSubmitting}
+                          onClick={() =>
+                            setShowPassword((visible) => !visible)
+                          }
+                        >
+                          {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                        </InputGroupButton>
+                      </InputGroupAddon>
+                    </InputGroup>
+                  ) : (
+                    <Input
                       id={name}
                       {...register(name)}
                       readOnly={isSubmitting}
                       aria-invalid={Boolean(errors[name])}
-                      aria-describedby={
-                        errors[name] ? `${name}-error` : undefined
-                      }
+                      aria-describedby={describedBy}
+                      className="mt-1"
                       {...props}
-                      type={showPassword ? "text" : "password"}
                     />
-                    <InputGroupAddon align="inline-end">
-                      <InputGroupButton
-                        size="icon-xs"
-                        aria-label={
-                          showPassword ? "Hide password" : "Show password"
-                        }
-                        aria-pressed={showPassword}
-                        disabled={isSubmitting}
-                        onClick={() =>
-                          setShowPassword((visible) => !visible)
-                        }
-                      >
-                        {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                      </InputGroupButton>
-                    </InputGroupAddon>
-                  </InputGroup>
-                ) : (
-                  <Input
-                    id={name}
-                    {...register(name)}
-                    readOnly={isSubmitting}
-                    aria-invalid={Boolean(errors[name])}
-                    aria-describedby={
-                      errors[name] ? `${name}-error` : undefined
-                    }
-                    className="mt-1"
-                    {...props}
-                  />
-                )}
-                {errors[name] && (
-                  <p id={`${name}-error`} className="mt-1 text-sm text-destructive">
-                    {errors[name].message}
-                  </p>
-                )}
-              </div>
-            ))}
+                  )}
+                  {name === "password" && !isLogin && (
+                    <p
+                      id="password-hint"
+                      className="mt-1 text-xs text-muted-foreground"
+                    >
+                      Use at least 8 characters, including an uppercase
+                      letter, a number, and a special character.
+                    </p>
+                  )}
+                  {errors[name] && (
+                    <p
+                      id={`${name}-error`}
+                      className="mt-1 text-sm text-destructive"
+                    >
+                      {errors[name].message}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
 
             {errors.root && (
               <p role="alert" className="text-sm text-destructive">

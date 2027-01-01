@@ -1,6 +1,6 @@
 import RateLimit from "@/models/RateLimit";
 
-export function getIp(req: Request): string {
+export function getIp(req: Request) {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
@@ -8,7 +8,7 @@ export async function rateLimit(
   name: string,
   limit: number,
   windowMs: number,
-): Promise<Response | null> {
+) {
   const now = Date.now();
   const window = Math.floor(now / windowMs);
   const expiresAt = new Date((window + 1) * windowMs);
@@ -38,7 +38,7 @@ export async function rateLimit(
 export async function resetLimit(
   name: string,
   windowMs: number,
-): Promise<unknown> {
+) {
   const window = Math.floor(Date.now() / windowMs);
   return RateLimit.deleteOne({ key: `${name}:${window}` });
 }

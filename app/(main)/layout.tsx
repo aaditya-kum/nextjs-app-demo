@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import {
@@ -11,7 +12,11 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 
 
-export default async function MainLayout({ children }) {
+type MainLayoutProps = { children: ReactNode };
+
+export default async function MainLayout({
+  children,
+}: MainLayoutProps) {
   const session = await getSession();
   if (!session) redirect("/login");
 

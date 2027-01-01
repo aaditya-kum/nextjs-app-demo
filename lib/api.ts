@@ -5,10 +5,10 @@ type RouteContext = { params: Promise<object> };
 type RouteHandler = (
   req: NextRequest,
   ctx: RouteContext,
-) => Response | Promise<Response>;
+) => Promise<Response>;
 
 export function handle(fn: RouteHandler) {
-  return async (req: NextRequest, ctx: RouteContext): Promise<Response> => {
+  return async (req: NextRequest, ctx: RouteContext) => {
     try {
       return await fn(req, ctx);
     } catch (error: unknown) {

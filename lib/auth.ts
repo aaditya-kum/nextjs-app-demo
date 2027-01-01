@@ -9,7 +9,7 @@ const key = () => {
   return new TextEncoder().encode(secret);
 };
 
-export async function createSession(userId: string): Promise<void> {
+export async function createSession(userId: string) {
   const token = await new SignJWT({ userId })
     .setProtectedHeader({ alg: "HS256" })
     .setExpirationTime("7d")
@@ -24,7 +24,7 @@ export async function createSession(userId: string): Promise<void> {
   });
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
+export async function getSession() {
   const secretKey = key();
   const token = (await cookies()).get("session")?.value;
   if (!token) return null;

@@ -33,7 +33,13 @@ const navigation = [
   { label: "Profile", href: "/profile", icon: UserIcon },
 ];
 
-export default function AdminSidebar({ user }) {
+type AdminSidebarProps = {
+  user: { name: string; email: string };
+};
+
+export default function AdminSidebar({
+  user,
+}: AdminSidebarProps) {
   const { name, email } = user;
   const pathname = usePathname();
   const initials = name

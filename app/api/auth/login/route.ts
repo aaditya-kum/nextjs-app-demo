@@ -2,7 +2,10 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import User from "@/models/User";
-import { loginSchema } from "@/lib/validations/auth";
+import {
+  loginSchema,
+  type LoginInput,
+} from "@/lib/validations/auth";
 import { handle } from "@/lib/api";
 import { getIp, rateLimit, resetLimit } from "@/lib/rateLimit";
 
@@ -14,7 +17,8 @@ export const POST = handle(async (req) => {
       { status: 400 },
     );
   }
-  const { email, password } = result.data;
+  const data: LoginInput = result.data;
+  const { email, password } = data;
 
   await connectDB();
   const ip = getIp(req);

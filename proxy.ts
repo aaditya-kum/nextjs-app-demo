@@ -1,19 +1,26 @@
-import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import { NextResponse, type NextRequest } from "next/server";
 
 const protectedRoutes = ["/dashboard", "/profile"];
 const authRoutes = ["/login", "/register"];
 
-export async function proxy(request) {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is required");
+
   const token = request.cookies.get("session")?.value;
   let loggedIn = false;
 
   if (token) {
+    const key = new TextEncoder().encode(secret);
     try {
-      const key = new TextEncoder().encode(process.env.JWT_SECRET);
-      await jwtVerify(token, key, { algorithms: ["HS256"] });
-      loggedIn = true;
-    } catch {}
+      const { payload } = await jwtVerify(token, key, {
+        algorithms: ["HS256"],
+      });
+      loggedIn = typeof payload.userId === "string";
+    } catch (error: unknown) {
+      if (!(error instanceof Error)) throw error;
+    }
   }
 
   const { pathname } = request.nextUrl;

@@ -11,6 +11,8 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
+export type LoginInput = z.infer<typeof loginSchema>;
+
 export const registerSchema = z.object({
   name: z
     .string()
@@ -26,3 +28,5 @@ export const registerSchema = z.object({
     .regex(/[0-9]/, "Password must include a number")
     .regex(/[^A-Za-z0-9\s]/, "Password must include a special character"),
 });
+
+export type RegisterInput = z.infer<typeof registerSchema>;

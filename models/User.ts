@@ -1,4 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {
+  type InferSchemaType,
+  type Model,
+} from "mongoose";
 
 const schema = new mongoose.Schema(
   {
@@ -15,4 +18,10 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default mongoose.models.User || mongoose.model("User", schema);
+type User = InferSchemaType<typeof schema>;
+
+const UserModel =
+  (mongoose.models.User as Model<User> | undefined) ??
+  mongoose.model<User>("User", schema);
+
+export default UserModel;

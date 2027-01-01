@@ -2,7 +2,10 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import User from "@/models/User";
-import { registerSchema } from "@/lib/validations/auth";
+import {
+  registerSchema,
+  type RegisterInput,
+} from "@/lib/validations/auth";
 import { handle } from "@/lib/api";
 import { getIp, rateLimit } from "@/lib/rateLimit";
 
@@ -14,7 +17,8 @@ export const POST = handle(async (req) => {
       { status: 400 },
     );
   }
-  const { name, email, password } = result.data;
+  const data: RegisterInput = result.data;
+  const { name, email, password } = data;
 
   await connectDB();
   const ipLimit = await rateLimit(
@@ -32,13 +36,18 @@ export const POST = handle(async (req) => {
     });
     await createSession(user._id.toString());
     return Response.json({ email: user.email }, { status: 201 });
-  } catch (e) {
-    if (e.code === 11000) {
+  } catch (error: unknown) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === 11000
+    ) {
       return Response.json(
         { error: "Email already registered" },
         { status: 409 },
       );
     }
-    throw e;
+    throw error;
   }
 });

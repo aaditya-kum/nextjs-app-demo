@@ -1,10 +1,14 @@
 import RateLimit from "@/models/RateLimit";
 
-export function getIp(req) {
+export function getIp(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
-export async function rateLimit(name, limit, windowMs) {
+export async function rateLimit(
+  name: string,
+  limit: number,
+  windowMs: number,
+): Promise<Response | null> {
   const now = Date.now();
   const window = Math.floor(now / windowMs);
   const expiresAt = new Date((window + 1) * windowMs);
@@ -14,6 +18,7 @@ export async function rateLimit(name, limit, windowMs) {
     { upsert: true, returnDocument: "after" },
   );
 
+  if (!record) throw new Error("Failed to update rate limit");
   if (record.count <= limit) return null;
 
   const retryAfter = Math.max(
@@ -30,7 +35,10 @@ export async function rateLimit(name, limit, windowMs) {
   );
 }
 
-export async function resetLimit(name, windowMs) {
+export async function resetLimit(
+  name: string,
+  windowMs: number,
+): Promise<unknown> {
   const window = Math.floor(Date.now() / windowMs);
   return RateLimit.deleteOne({ key: `${name}:${window}` });
 }
